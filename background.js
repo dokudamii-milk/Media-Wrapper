@@ -5,7 +5,7 @@ const PLAYER = api.runtime.getURL("player.html");
 const pending = new Set();
 async function enabled(){try{return (await api.storage.local.get({autoIntercept:false})).autoIntercept;}catch{return false;}}
 function playerUrl(url){return PLAYER+"?url="+encodeURIComponent(url);}
-function isPlayer(details){return details.url.startsWith(PLAYER);}
+function isPlayer(details){const base=api.runtime.getURL("");return !!(details.documentUrl&&details.documentUrl.startsWith(base))||!!(details.originUrl&&details.originUrl.startsWith(base));}
 function mediaUrl(url){try{return EXTENSIONS.test(new URL(url).pathname+new URL(url).search);}catch{return false;}}
 if(api.contextMenus){api.runtime.onInstalled.addListener(()=>{api.contextMenus.removeAll(()=>api.contextMenus.create({id:"msw-play-link",title:"Play Link in Media Wrapper",contexts:["link"]}));});api.contextMenus.onClicked.addListener((info)=>{if(info.menuItemId==="msw-play-link"&&info.linkUrl)api.tabs.create({url:playerUrl(info.linkUrl)});});}
 if(api.webRequest){
