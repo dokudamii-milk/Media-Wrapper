@@ -113,7 +113,8 @@ $("playerTab").onclick = () => showTab("player");
 $("historyTab").onclick = () => showTab("history");
 $("resetPlayer").onclick = resetPlayer;
 $("speed").onchange = () => { media.playbackRate = Number($("speed").value); persistPreference("playbackSpeed",media.playbackRate); };
-$("volume").oninput = () => { media.volume = Number($("volume").value); persistPreference("playbackVolume",media.volume); };
+$("volume").oninput = () => { media.volume = Number($("volume").value); };
+$("volume").onchange = () => persistPreference("playbackVolume",media.volume);
 $("mode").onclick = () => {
   if (mediaKind === "audio") return;
   $("stage").classList.toggle("compact");
