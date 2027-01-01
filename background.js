@@ -5,12 +5,14 @@ const PLAYER = api.runtime.getURL("player.html");
 let autoIntercept = false;
 api.storage.local.get({autoIntercept:false}).then(value=>{autoIntercept=!!value.autoIntercept;});
 api.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes.autoIntercept)autoIntercept=!!changes.autoIntercept.newValue;});
-function playerUrl(url){return PLAYER+"?url="+encodeURIComponent(url);}
+function playerUrl(url,title=""){return PLAYER+"?url="+encodeURIComponent(url)+(title?"&title="+encodeURIComponent(title):"");}
+const contextTitles=new Map();
+api.runtime.onMessage.addListener((message,sender)=>{if(message?.type!=="msw-link-title"||!sender.tab||typeof message.url!=="string")return;const key=sender.tab.id+":"+sender.frameId+":"+message.url;contextTitles.set(key,{title:String(message.title||"").trim(),time:Date.now()});for(const [k,v] of contextTitles)if(Date.now()-v.time>15000)contextTitles.delete(k);});
 function isPlayerRequest(details){const base=api.runtime.getURL("");return !!(details.documentUrl&&details.documentUrl.startsWith(base))||!!(details.originUrl&&details.originUrl.startsWith(base));}
 function mediaUrl(url){try{const u=new URL(url);return EXTENSIONS.test(u.pathname+u.search);}catch{return false;}}
 if(api.contextMenus){
   api.runtime.onInstalled.addListener(()=>{api.contextMenus.removeAll(()=>api.contextMenus.create({id:"msw-play-link",title:"Play Link in Media Wrapper",contexts:["link"]}));});
-  api.contextMenus.onClicked.addListener(info=>{if(info.menuItemId==="msw-play-link"&&info.linkUrl)api.tabs.create({url:playerUrl(info.linkUrl)});});
+  api.contextMenus.onClicked.addListener((info,tab)=>{if(info.menuItemId!=="msw-play-link"||!info.linkUrl)return;const key=tab.id+":"+info.frameId+":"+info.linkUrl;const item=contextTitles.get(key);contextTitles.delete(key);api.tabs.create({url:playerUrl(info.linkUrl,item?.title||"")});});
 }
 if(api.webRequest){
   // Blocking listeners must be synchronous; keep the setting cached in memory.
