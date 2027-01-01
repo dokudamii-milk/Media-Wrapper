@@ -1,6 +1,6 @@
 # Media Stream Wrapper
 
-A dependency-free WebExtension that opens direct audio/video URLs in a dedicated HTML5 player, with a persistent queue, playback speed, keyboard shortcuts, and a link context-menu action.
+A dependency-free WebExtension that opens direct audio/video URLs in a dedicated HTML5 player, with a URL-only history, playback speed, keyboard shortcuts, and a link context-menu action.
 
 ## Structure
 
@@ -43,4 +43,4 @@ Firefox may require signing for permanent distribution. Temporary loading is sui
 
 ## Usage
 
-Toggle **Auto-Intercept Media Links** in Firefox's popup. Paste a URL and choose **Play** or **Add to Queue**, or right-click a link and choose **Play Link in Media Wrapper**. On the player page, Space toggles playback, Left/Right seek five seconds, and N advances.
+Toggle **Auto-Intercept Media Links** in Firefox's popup. Paste a URL and choose **Play**. The **History** tab stores up to 100 previously pasted URLs only (no titles, metadata, or media details); select one to play it again or remove individual entries. Right-click a link and choose **Play Link in Media Wrapper**. On the player page, Space toggles playback and Left/Right seek five seconds.
