@@ -3,26 +3,33 @@ const $=id=>document.getElementById(id);
 const media=$("media");
 let history=[],compact=false,currentUrl="";
 const valid=url=>{try{const u=new URL(url);return ["http:","https:"].includes(u.protocol);}catch{return false;}};
+function titleFor(url){
+ try{
+  const u=new URL(url);const segment=decodeURIComponent(u.pathname.split("/").filter(Boolean).pop()||"");
+  if(segment){const title=segment.replace(/\.[a-z0-9]{1,8}$/i,"").replace(/[._-]+/g," ").trim();return title||segment;}
+  return u.hostname;
+ }catch{return url;}
+}
 async function saveHistory(){await api.storage.local.set({urlHistory:history});renderHistory();}
 function renderHistory(){
  const list=$("historyList");list.replaceChildren();
- history.forEach((url,index)=>{
+ history.forEach((item,index)=>{
   const row=document.createElement("div");row.className="history-item";
-  const value=document.createElement("button");value.type="button";value.className="history-url";value.textContent=url;value.title=url;value.onclick=()=>playUrl(url);
-  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove URL from history";remove.onclick=()=>removeHistory(index);
+  const value=document.createElement("button");value.type="button";value.className="history-url";value.textContent=item.title;value.title=item.title;value.onclick=()=>playUrl(item.url);
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove from history";remove.onclick=()=>removeHistory(index);
   row.append(value,remove);list.append(row);
  });
  $("emptyHistory").hidden=history.length>0;
 }
 async function addHistory(url){
  if(!valid(url)){$("error").textContent="Please enter a valid HTTP(S) URL.";return false;}
- history=[url,...history.filter(item=>item!==url)].slice(0,100);
+ history=[{url,title:titleFor(url)},...history.filter(item=>item.url!==url)].slice(0,100);
  await saveHistory();return true;
 }
 async function removeHistory(index){history.splice(index,1);await saveHistory();}
 async function playUrl(url){
  if(!valid(url)){$("error").textContent="Please enter a valid HTTP(S) URL.";return;}
- currentUrl=url;$("urlInput").value=url;$("audioTitle").textContent="";
+ currentUrl=url;$("urlInput").value=url;$("audioTitle").textContent=titleFor(url);
  $("error").textContent="";$("message").textContent="Loading media…";
  media.src=url;media.load();showTab("player");
  try{await media.play();}catch(e){$("message").textContent="Press Play if autoplay was blocked.";}
@@ -34,8 +41,7 @@ function showTab(tab){
  $("playerTab").setAttribute("aria-selected",String(!isHistory));$("historyTab").setAttribute("aria-selected",String(isHistory));
 }
 $("urlForm").onsubmit=async e=>{e.preventDefault();const url=$("urlInput").value.trim();if(await addHistory(url))await playUrl(url);};
-$("playerTab").onclick=()=>showTab("player");
-$("historyTab").onclick=()=>showTab("history");
+$("playerTab").onclick=()=>showTab("player");$("historyTab").onclick=()=>showTab("history");
 $("speed").onchange=()=>media.playbackRate=Number($("speed").value);
 $("mode").onclick=()=>{compact=!compact;$("stage").classList.toggle("audio",compact);$("mode").textContent=compact?"Switch to Video Mode":"Switch to Compact Audio Mode";};
 $("clearHistory").onclick=async()=>{history=[];await saveHistory();};
@@ -50,8 +56,12 @@ document.addEventListener("keydown",e=>{
 });
 (async()=>{
  const data=await api.storage.local.get({urlHistory:[]});
- history=Array.isArray(data.urlHistory)?data.urlHistory.filter(valid).slice(0,100):[];
- renderHistory();
+ history=Array.isArray(data.urlHistory)?data.urlHistory.map(item=>{
+  if(typeof item==="string")return {url:item,title:titleFor(item)};
+  if(item&&typeof item.url==="string")return {url:item.url,title:typeof item.title==="string"&&item.title?item.title:titleFor(item.url)};
+  return null;
+ }).filter(item=>item&&valid(item.url)).slice(0,100):[];
+ await saveHistory();
  const incoming=new URLSearchParams(location.search).get("url");
  if(incoming){if(await addHistory(incoming))await playUrl(incoming);}
 })();
