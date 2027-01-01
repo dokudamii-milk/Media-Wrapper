@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Media Stream Wrapper",
-  "version": "1.0.0",
-  "description": "Play direct audio and video URLs in a dedicated player with URL history.",
+  "version": "1.1.0",
+  "description": "Play direct and embedded audio/video links in a dedicated player.",
   "permissions": [
     "storage",
     "contextMenus",
@@ -24,6 +24,14 @@
     "scripts": [
       "background.js"
     ]
+  },
+  "commands": {
+    "open-media-player": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Open Media Stream Wrapper"
+    }
   },
   "action": {
     "default_title": "Media Stream Wrapper",
