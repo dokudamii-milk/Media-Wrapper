@@ -22,3 +22,8 @@
 .seekbar::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:#48445f;border:1px solid #625b7d}
 .seekbar::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-5px;border:3px solid #b99aff;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #b99aff33}
 .seekbar:disabled{opacity:.65;cursor:not-allowed}
+
+/* Reset action beside Play in the player URL bar */
+.reset-player{flex:0 0 auto;padding:12px 17px;border-color:#66506b;background:linear-gradient(145deg,#302238,#211a2b);color:#f3c9dc}
+.reset-player:hover{border-color:#d47aa8}
+@media(max-width:420px){.reset-player{padding:11px 12px}}
