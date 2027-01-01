@@ -1,6 +1,6 @@
 const api = typeof browser !== "undefined" ? browser : chrome;
-const EXTENSIONS = /\\.(wav|mp3|flac|ogg|opus|m4a|aac|wma|mp4|webm|mkv|mov|avi|ogv|m3u8)(?:$|[?#])/i;
-const MEDIA_MIME = /^(audio|video)\\//i;
+const EXTENSIONS = /\.(wav|mp3|flac|ogg|opus|m4a|aac|wma|mp4|webm|mkv|mov|avi|ogv|m3u8)(?:$|[?#])/i;
+const MEDIA_MIME = /^(audio|video)\//i;
 const PLAYER = api.runtime.getURL("player.html");
 let autoIntercept = false;
 api.storage.local.get({autoIntercept:false}).then(value=>{autoIntercept=!!value.autoIntercept;});
