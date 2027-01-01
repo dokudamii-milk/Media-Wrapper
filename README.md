@@ -44,8 +44,8 @@ Firefox may require signing for permanent distribution. Temporary loading is sui
 ## Usage
 
 - **Paste and play:** Open the toolbar popup, paste an HTTP(S) media URL, and press the round Play button.
-- **Right-click to play:** Right-click a link, an embedded audio/video element, or selected URL text and choose **Play in Media Stream Wrapper**. Embedded media sources and useful page/link titles are passed to the player where available.
-- **Keyboard shortcut:** Press **Alt+Shift+P** to open the player. Firefox lets you change extension shortcuts at `about:addons` → gear menu → **Manage Extension Shortcuts**.
+- **Firefox right-click to play:** Right-click a link, an embedded audio/video element, or selected URL text and choose **Play in Media Stream Wrapper**. Embedded media sources and useful page/link titles are passed to the player where available. The Chromium build retains its link context-menu action.
+- **Firefox keyboard shortcut:** Press **Alt+Shift+P** to open the player. Change it at `about:addons` → gear menu → **Manage Extension Shortcuts**.
 - **Auto-intercept:** Toggle **Auto-Intercept Media Links** in the Firefox popup to redirect supported direct media-file navigations into the player.
 - **History:** The History tab stores up to 100 previously pasted or launched URLs and displays a readable title. Select an entry to play it again or remove it.
 - On the player page, Space toggles playback and Left/Right seek five seconds.
