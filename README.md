@@ -1,6 +1,6 @@
 # Media Stream Wrapper
 
-A dependency-free WebExtension that opens direct audio/video URLs in a dedicated HTML5 player, with a URL-only history, playback speed, keyboard shortcuts, and a link context-menu action.
+A dependency-free WebExtension that opens direct and embedded audio/video URLs in a dedicated HTML5 player. It is designed as a quick play launcher, not a downloader or media library.
 
 ## Structure
 
@@ -32,7 +32,7 @@ A dependency-free WebExtension that opens direct audio/video URLs in a dedicated
 
 - **Firefox XPI:** From the repository root run:
   ```sh
-  zip -r media-stream-wrapper.xpi manifest.json background.js popup.html popup.js player.html player.js styles.css
+  zip -r media-stream-wrapper.xpi manifest.json background.js popup.html popup.js player.html player.js styles.css link-title.js
   ```
 - **Chromium ZIP:** From the repository root run:
   ```sh
@@ -43,4 +43,11 @@ Firefox may require signing for permanent distribution. Temporary loading is sui
 
 ## Usage
 
-Toggle **Auto-Intercept Media Links** in Firefox's popup. Paste a URL and choose **Play**. The **History** tab stores up to 100 previously pasted URLs and displays a readable title derived from each URL; select one to play it again or remove individual entries. Right-click a link and choose **Play Link in Media Wrapper**. On the player page, Space toggles playback and Left/Right seek five seconds.
+- **Paste and play:** Open the toolbar popup, paste an HTTP(S) media URL, and press the round Play button.
+- **Right-click to play:** Right-click a link, an embedded audio/video element, or selected URL text and choose **Play in Media Stream Wrapper**. Embedded media sources and useful page/link titles are passed to the player where available.
+- **Keyboard shortcut:** Press **Alt+Shift+P** to open the player. Firefox lets you change extension shortcuts at `about:addons` → gear menu → **Manage Extension Shortcuts**.
+- **Auto-intercept:** Toggle **Auto-Intercept Media Links** in the Firefox popup to redirect supported direct media-file navigations into the player.
+- **History:** The History tab stores up to 100 previously pasted or launched URLs and displays a readable title. Select an entry to play it again or remove it.
+- On the player page, Space toggles playback and Left/Right seek five seconds.
+
+The extension does not download, queue, or manage media files.
