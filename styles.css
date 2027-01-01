@@ -46,3 +46,8 @@
 .player .tab:not(.active){background:#11182b;border-color:#55507188}
 .player .history-item{background:linear-gradient(120deg,#1c1d34,#101b2b);border-color:#77709a66}
 
+
+/* Native video controls replace the wrapper's duplicate timeline and speed controls. */
+.player .controls.native-video-controls .seek-times,.player .controls.native-video-controls .seekbar,.player .controls.native-video-controls .seek-actions label,.player .controls.native-video-controls #playPause{display:none!important}
+.player .controls.native-video-controls .seek-panel{padding:0}
+.player .controls.native-video-controls .seek-actions{justify-content:flex-end}
