@@ -1,55 +1,31 @@
 {
   "manifest_version": 3,
   "name": "Media Stream Wrapper",
-  "version": "1.1.0",
-  "description": "Play direct and embedded audio/video links in a dedicated player.",
-  "permissions": [
-    "storage",
-    "contextMenus",
-    "webRequest",
-    "webRequestBlocking"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["link-title.js"],
-      "run_at": "document_start",
-      "all_frames": true
-    }
-  ],
-  "background": {
-    "scripts": [
-      "background.js"
-    ]
-  },
+  "version": "1.2.0",
+  "description": "A quick launcher for direct and embedded audio/video playback.",
+  "permissions": ["storage", "contextMenus", "webRequest", "webRequestBlocking"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["link-title.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }],
+  "background": {"scripts": ["background.js"]},
   "commands": {
     "open-media-player": {
-      "suggested_key": {
-        "default": "Alt+Shift+P"
-      },
+      "suggested_key": {"default": "Alt+Shift+P"},
       "description": "Open Media Stream Wrapper"
     }
   },
   "action": {
     "default_title": "Media Stream Wrapper",
     "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/icon-16.png",
-      "32": "icons/icon-32.png"
-    }
+    "default_icon": {"16": "icons/icon-16.png", "32": "icons/icon-32.png"}
   },
-  "options_ui": {
-    "page": "player.html",
-    "open_in_tab": true
-  },
+  "options_ui": {"page": "player.html", "open_in_tab": true},
   "browser_specific_settings": {
-    "gecko": {
-      "id": "media-stream-wrapper@local.dev",
-      "strict_min_version": "115.0"
-    }
+    "gecko": {"id": "media-stream-wrapper@local.dev", "strict_min_version": "115.0"}
   },
   "icons": {
     "16": "icons/icon-16.png",
