@@ -1,67 +1,30 @@
 const api=typeof browser!=="undefined"?browser:chrome;
 const $=id=>document.getElementById(id);
 const media=$("media");
-let history=[],compact=false,currentUrl="";
+let history=[],currentUrl="",mediaKind="video",duration=0,seeking=false;
 const valid=url=>{try{const u=new URL(url);return ["http:","https:"].includes(u.protocol);}catch{return false;}};
-function titleFor(url){
- try{
-  const u=new URL(url);const segment=decodeURIComponent(u.pathname.split("/").filter(Boolean).pop()||"");
-  if(segment){const title=segment.replace(/\.[a-z0-9]{1,8}$/i,"").replace(/[._-]+/g," ").trim();return title||segment;}
-  return u.hostname;
- }catch{return url;}
-}
+function titleFor(url){try{const u=new URL(url);const s=decodeURIComponent(u.pathname.split("/").filter(Boolean).pop()||"");return s?s.replace(/\\.[a-z0-9]{1,8}$/i,"").replace(/[._-]+/g," ").trim()||s:u.hostname;}catch{return url;}}
+function detectKind(url,type=""){const mime=type.toLowerCase().split(";")[0].trim();if(mime.startsWith("audio/"))return "audio";if(mime.startsWith("video/"))return "video";const path=new URL(url).pathname.toLowerCase();if(/\\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|weba|aiff?)$/.test(path))return "audio";if(/\\.(mp4|m4v|mkv|webm|mov|avi|mpeg|mpg|ogv|3gp|ts|m3u8|mpd)$/.test(path))return "video";return "video";}
+async function detectRemoteKind(url){const byUrl=detectKind(url);try{const response=await fetch(url,{method:"HEAD",cache:"no-store"});const type=response.headers.get("content-type")||"";if(type.startsWith("audio/")||type.startsWith("video/"))return detectKind(url,type);}catch{}return byUrl;}
 async function saveHistory(){await api.storage.local.set({urlHistory:history});renderHistory();}
-function renderHistory(){
- const list=$("historyList");list.replaceChildren();
- history.forEach((item,index)=>{
-  const row=document.createElement("div");row.className="history-item";
-  const value=document.createElement("button");value.type="button";value.className="history-url";value.textContent=item.title;value.title=item.title;value.onclick=()=>playUrl(item.url);
-  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove from history";remove.onclick=()=>removeHistory(index);
-  row.append(value,remove);list.append(row);
- });
- $("emptyHistory").hidden=history.length>0;
-}
-async function addHistory(url){
- if(!valid(url)){$("error").textContent="Please enter a valid HTTP(S) URL.";return false;}
- history=[{url,title:titleFor(url)},...history.filter(item=>item.url!==url)].slice(0,100);
- await saveHistory();return true;
-}
+function renderHistory(){const list=$("historyList");list.replaceChildren();history.forEach((item,index)=>{const row=document.createElement("div");row.className="history-item";const value=document.createElement("button");value.type="button";value.className="history-url";value.textContent=item.title;value.title=item.title;value.onclick=()=>playUrl(item.url);const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="Remove from history";remove.onclick=()=>removeHistory(index);row.append(value,remove);list.append(row);});$("emptyHistory").hidden=history.length>0;}
+async function addHistory(url){if(!valid(url)){$("error").textContent="Please enter a valid HTTP(S) URL.";return false;}history=[{url,title:titleFor(url)},...history.filter(x=>x.url!==url)].slice(0,100);await saveHistory();return true;}
 async function removeHistory(index){history.splice(index,1);await saveHistory();}
-async function playUrl(url){
- if(!valid(url)){$("error").textContent="Please enter a valid HTTP(S) URL.";return;}
- currentUrl=url;$("urlInput").value=url;$("audioTitle").textContent=titleFor(url);
- $("error").textContent="";$("message").textContent="Loading media…";
- media.src=url;media.load();showTab("player");
- try{await media.play();}catch(e){$("message").textContent="Press Play if autoplay was blocked.";}
-}
-function showTab(tab){
- const isHistory=tab==="history";
- $("playerPanel").hidden=isHistory;$("historyPanel").hidden=!isHistory;
- $("playerTab").classList.toggle("active",!isHistory);$("historyTab").classList.toggle("active",isHistory);
- $("playerTab").setAttribute("aria-selected",String(!isHistory));$("historyTab").setAttribute("aria-selected",String(isHistory));
-}
+function showTab(tab){const h=tab==="history";$("playerPanel").hidden=h;$("historyPanel").hidden=!h;$("playerTab").classList.toggle("active",!h);$("historyTab").classList.toggle("active",h);$("playerTab").setAttribute("aria-selected",String(!h));$("historyTab").setAttribute("aria-selected",String(h));}
+function setKind(kind){mediaKind=kind;const audio=kind==="audio";$("stage").classList.toggle("audio",audio);$("mode").hidden=audio;$("media").controls=!audio;$("audioBadgeTitle").textContent=audio?"Audio":"Video";$("audioTitle").textContent=titleFor(currentUrl);$("mediaKind").textContent=audio?"AUDIO":"VIDEO";}
+function fmt(t){if(!Number.isFinite(t)||t<0)return "0:00";const n=Math.floor(t);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
+function updateSeek(){const d=Number.isFinite(media.duration)?media.duration:0;if(d>0){$("seek").max=String(d);if(!seeking)$("seek").value=String(Math.min(media.currentTime,d));$("currentTime").textContent=fmt(media.currentTime);$("duration").textContent=fmt(d);$("seek").disabled=false;}else{$("seek").max="0";$("seek").value="0";$("seek").disabled=true;$("currentTime").textContent=fmt(media.currentTime);$("duration").textContent="--:--";}}
+async function playUrl(url){if(!valid(url)){$("error").textContent="Please enter a valid HTTP(S) URL.";return;}currentUrl=url;$("urlInput").value=url;$("audioTitle").textContent=titleFor(url);$("error").textContent="";$("message").textContent="Checking media type…";showTab("player");const kind=await detectRemoteKind(url);if(url!==currentUrl)return;setKind(kind);$("message").textContent="Loading "+kind+"…";media.pause();media.removeAttribute("src");media.load();media.src=url;media.load();try{await media.play();$("message").textContent="Playing.";}catch{$("message").textContent="Media is ready. Press Play to start.";}}
 $("urlForm").onsubmit=async e=>{e.preventDefault();const url=$("urlInput").value.trim();if(await addHistory(url))await playUrl(url);};
 $("playerTab").onclick=()=>showTab("player");$("historyTab").onclick=()=>showTab("history");
 $("speed").onchange=()=>media.playbackRate=Number($("speed").value);
-$("mode").onclick=()=>{compact=!compact;$("stage").classList.toggle("audio",compact);$("mode").textContent=compact?"Switch to Video Mode":"Switch to Compact Audio Mode";};
+$("mode").onclick=()=>{if(mediaKind==="audio")return;$("stage").classList.toggle("compact");$("mode").textContent=$("stage").classList.contains("compact")?"Switch to Video Mode":"Compact Video Mode";};
 $("clearHistory").onclick=async()=>{history=[];await saveHistory();};
-$("copy").onclick=async()=>{if(!currentUrl)return;$("message").textContent="";try{await navigator.clipboard.writeText(currentUrl);$("message").textContent="URL copied. Open it in VLC or mpv.";}catch{$("message").textContent=currentUrl;}};
-media.onerror=()=>{$("error").textContent="Playback failed. The link may have expired, require cookies/authentication, block cross-origin media access, or use an unsupported codec/container. Try Copy URL for VLC / mpv.";};
-media.onloadedmetadata=()=>{$("message").textContent="Media loaded.";};
-document.addEventListener("keydown",e=>{
- if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;
- if(e.code==="Space"){e.preventDefault();media.paused?media.play():media.pause();}
- else if(e.key==="ArrowLeft")media.currentTime=Math.max(0,media.currentTime-5);
- else if(e.key==="ArrowRight")media.currentTime=Math.min(media.duration||Infinity,media.currentTime+5);
-});
-(async()=>{
- const data=await api.storage.local.get({urlHistory:[]});
- history=Array.isArray(data.urlHistory)?data.urlHistory.map(item=>{
-  if(typeof item==="string")return {url:item,title:titleFor(item)};
-  if(item&&typeof item.url==="string")return {url:item.url,title:typeof item.title==="string"&&item.title?item.title:titleFor(item.url)};
-  return null;
- }).filter(item=>item&&valid(item.url)).slice(0,100):[];
- await saveHistory();
- const incoming=new URLSearchParams(location.search).get("url");
- if(incoming){if(await addHistory(incoming))await playUrl(incoming);}
-})();
+$("copy").onclick=async()=>{if(!currentUrl)return;try{await navigator.clipboard.writeText(currentUrl);$("message").textContent="URL copied for VLC / mpv.";}catch{$("message").textContent=currentUrl;}};
+$("seek").addEventListener("input",()=>{seeking=true;$("currentTime").textContent=fmt(Number($("seek").value));});
+$("seek").addEventListener("change",()=>{const target=Number($("seek").value);if(Number.isFinite(target)&&Number.isFinite(media.duration)){try{media.currentTime=Math.max(0,Math.min(target,media.duration));$("message").textContent="Seeking…";}catch{$("message").textContent="This media source does not support seeking at that position.";}}seeking=false;});
+$("playPause").onclick=()=>{if(media.paused)media.play().catch(()=>{});else media.pause();};
+media.addEventListener("timeupdate",updateSeek);media.addEventListener("durationchange",updateSeek);media.addEventListener("loadedmetadata",()=>{updateSeek();$("message").textContent="Media loaded.";});media.addEventListener("progress",updateSeek);media.addEventListener("play",()=>{$("playPause").textContent="Pause";});media.addEventListener("pause",()=>{$("playPause").textContent="Play";});media.addEventListener("ended",()=>{$("playPause").textContent="Replay";});
+media.onerror=()=>{$("error").textContent="Playback failed. The link may require authentication, block cross-origin access, or use an unsupported codec/container. Seeking also depends on the server supporting byte-range requests. Try Copy URL for VLC / mpv.";};
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();media.paused?media.play().catch(()=>{}):media.pause();}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){if(Number.isFinite(media.duration)){e.preventDefault();media.currentTime=Math.max(0,Math.min(media.duration,media.currentTime+(e.key==="ArrowLeft"?-5:5)));}}});
+(async()=>{const data=await api.storage.local.get({urlHistory:[]});history=Array.isArray(data.urlHistory)?data.urlHistory.map(x=>typeof x==="string"?{url:x,title:titleFor(x)}:x&&typeof x.url==="string"?{url:x.url,title:x.title||titleFor(x.url)}:null).filter(x=>x&&valid(x.url)).slice(0,100):[];await saveHistory();const incoming=new URLSearchParams(location.search).get("url");if(incoming&&await addHistory(incoming))await playUrl(incoming);})();
