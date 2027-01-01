@@ -51,3 +51,19 @@
 .player .controls.native-video-controls .seek-times,.player .controls.native-video-controls .seekbar,.player .controls.native-video-controls .seek-actions label,.player .controls.native-video-controls #playPause{display:none!important}
 .player .controls.native-video-controls .seek-panel{padding:0}
 .player .controls.native-video-controls .seek-actions{justify-content:flex-end}
+
+
+/* Player enhancements: persisted volume, fullscreen/PiP and compact settings UI. */
+.volume-control{display:flex;align-items:center;gap:8px;color:#c2bfd8;font-size:12px}
+.volume-control input{width:100px;accent-color:#c49aff;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.player .controls.native-video-controls .seek-panel{display:none!important}
+.player .controls.native-video-controls{padding-top:14px}
+.last-used{display:grid;gap:5px;margin-top:12px;padding:10px 12px;border:1px solid #484064;border-radius:12px;background:#ffffff08}
+.last-used span{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#aaa8c3}
+.last-used button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-settings{margin-top:14px;border:1px solid #383450;border-radius:13px;padding:11px;background:#ffffff08}
+.site-settings summary{cursor:pointer;font-size:12px;font-weight:650}
+.site-settings p{margin:8px 0}
+.site-settings textarea{width:100%;resize:vertical;margin:8px 0;padding:10px;border:1px solid #393653;border-radius:10px;background:#17192b;color:#fff;font:12px/1.5 ui-monospace,monospace}
+.site-settings textarea:focus{outline:2px solid #9b7cff55;border-color:#9b7cff}
+@media(max-width:650px){.volume-control input{width:82px}.seek-actions{gap:7px}}
