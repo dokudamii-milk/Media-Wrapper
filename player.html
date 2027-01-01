@@ -1,1 +1,35 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Media Stream Wrapper</title><link rel="stylesheet" href="styles.css"></head><body class="player"><main class="player-shell"><header><div class="logo">▶</div><div><h1>Media Stream Wrapper</h1><p>Universal direct-link player</p></div></header><form id="urlForm" class="topbar"><input id="urlInput" type="url" placeholder="Paste a direct audio or video URL" aria-label="Media URL" required><button class="primary">Play</button><button type="button" id="enqueue">Add to Queue</button></form><div class="layout"><section><div id="stage" class="stage"><video id="media" controls autoplay playsinline preload="metadata"></video><div class="audio-badge"><div class="disc">◉</div><h2>Audio playback</h2><p id="audioTitle"></p></div></div><div class="controls"><div class="rowline"><button id="mode">Switch to Compact Audio Mode</button><label>Speed <select id="speed"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>x</label><label><input id="autoNext" type="checkbox" checked> Auto-Next</label><label>Loop <select id="loop"><option value="off">Off</option><option value="one">Track</option><option value="all">Queue</option></select></label></div><p id="message" class="hint" role="status">Ready.</p><p id="error" class="error"></p><button id="copy" type="button">Copy URL for VLC / mpv</button></div></section><aside class="queue"><h2>Playlist / Queue</h2><div class="rowline"><button id="clear">Clear Queue</button></div><div id="tracks"></div><p class="hint">Use ↑ / ↓ to reorder. Select a track to play.</p></aside></div></main><script src="player.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media Stream Wrapper</title><link rel="stylesheet" href="styles.css">
+</head>
+<body class="player">
+<main class="player-shell">
+<header><div class="logo">▶</div><div><h1>Media Stream Wrapper</h1><p>Universal direct-link player</p></div></header>
+<form id="urlForm" class="topbar">
+<input id="urlInput" type="url" placeholder="Paste a direct audio or video URL" aria-label="Media URL" required>
+<button class="primary">Play</button>
+</form>
+<nav class="tabs" aria-label="Player sections">
+<button type="button" class="tab active" id="playerTab" aria-selected="true">Player</button>
+<button type="button" class="tab" id="historyTab" aria-selected="false">History</button>
+</nav>
+<section id="playerPanel">
+<div class="layout"><section>
+<div id="stage" class="stage"><video id="media" controls autoplay playsinline preload="metadata"></video><div class="audio-badge"><div class="disc">◉</div><h2>Audio playback</h2><p id="audioTitle"></p></div></div>
+<div class="controls">
+<div class="rowline"><button id="mode" type="button">Switch to Compact Audio Mode</button>
+<label>Speed <select id="speed"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select>x</label></div>
+<p id="message" class="hint" role="status">Ready.</p><p id="error" class="error"></p>
+<button id="copy" type="button">Copy URL for VLC / mpv</button>
+</div></section></div>
+</section>
+<section id="historyPanel" hidden>
+<div class="history-heading"><div><h2>URL History</h2><p class="hint">Previously pasted URLs only. No titles or media details are stored.</p></div><button id="clearHistory" type="button">Clear History</button></div>
+<div id="historyList" class="history-list"></div>
+<p id="emptyHistory" class="hint">No pasted URLs yet.</p>
+</section>
+</main>
+<script src="player.js"></script>
+</body></html>
