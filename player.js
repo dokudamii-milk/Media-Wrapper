@@ -53,5 +53,5 @@ document.addEventListener("keydown",e=>{
  history=Array.isArray(data.urlHistory)?data.urlHistory.filter(valid).slice(0,100):[];
  renderHistory();
  const incoming=new URLSearchParams(location.search).get("url");
- if(incoming)await playUrl(incoming);
+ if(incoming){if(await addHistory(incoming))await playUrl(incoming);}
 })();
