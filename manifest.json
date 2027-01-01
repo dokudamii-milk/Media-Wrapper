@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Media Stream Wrapper",
+  "version": "1.0.0",
+  "description": "Play direct audio and video URLs in a dedicated player with a persistent queue.",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "webRequest",
+    "webRequestBlocking"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "Media Stream Wrapper",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "player.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "media-stream-wrapper@local.dev",
+      "strict_min_version": "115.0"
+    }
+  }
+}
