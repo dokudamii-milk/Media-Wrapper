@@ -1,0 +1,22 @@
+const api=typeof browser!=="undefined"?browser:chrome;const $=id=>document.getElementById(id);const media=$("media");let queue=[],current=-1,compact=false,currentUrl="";
+const valid=url=>{try{const u=new URL(url);return ["http:","https:","blob:","data:"].includes(u.protocol);}catch{return false;}};
+async function save(){await api.storage.local.set({queue});render();}
+function name(url){try{return decodeURIComponent(new URL(url).pathname.split("/").pop())||new URL(url).hostname;}catch{return url;}}
+function render(){$("tracks").replaceChildren();queue.forEach((item,i)=>{const row=document.createElement("div");row.className="track"+(i===current?" active":"");const label=document.createElement("span");label.className="trackname";label.textContent=item.title||name(item.url);label.title=item.url;label.onclick=()=>play(i);const up=document.createElement("button");up.textContent="↑";up.title="Move up";up.onclick=()=>move(i,-1);const down=document.createElement("button");down.textContent="↓";down.title="Move down";down.onclick=()=>move(i,1);const del=document.createElement("button");del.textContent="×";del.title="Remove";del.onclick=()=>remove(i);row.append(label,up,down,del);$("tracks").append(row);});}
+async function add(url,playNow=false){if(!valid(url)){$("error").textContent="Please enter a valid HTTP(S) media URL.";return;}queue.push({url,title:name(url)});await save();if(playNow)play(queue.length-1);}
+async function play(index){if(index<0||index>=queue.length)return;current=index;currentUrl=queue[index].url;$("urlInput").value=currentUrl;$("audioTitle").textContent=queue[index].title||name(currentUrl);$("error").textContent="";$("message").textContent="Loading media…";media.src=currentUrl;media.load();render();try{await media.play();}catch(e){$("message").textContent="Press Play if autoplay was blocked.";}}
+async function move(i,d){const j=i+d;if(j<0||j>=queue.length)return;[queue[i],queue[j]]=[queue[j],queue[i]];if(current===i)current=j;else if(current===j)current=i;await save();}
+async function remove(i){queue.splice(i,1);if(current===i){media.pause();media.removeAttribute("src");media.load();current=-1;currentUrl="";}else if(current>i)current--;await save();}
+$("urlForm").onsubmit=async e=>{e.preventDefault();const url=$("urlInput").value.trim();await add(url,true);};
+$("enqueue").onclick=()=>add($("urlInput").value.trim());
+$("speed").onchange=()=>media.playbackRate=Number($("speed").value);
+$("mode").onclick=()=>{compact=!compact;$("stage").classList.toggle("audio",compact);$("mode").textContent=compact?"Switch to Video Mode":"Switch to Compact Audio Mode";};
+$("autoNext").checked=true;
+$("loop").onchange=()=>{media.loop=$("loop").value==="one";};
+$("clear").onclick=async()=>{queue=[];current=-1;currentUrl="";media.pause();media.removeAttribute("src");media.load();await save();};
+$("copy").onclick=async()=>{if(!currentUrl)return;$("message").textContent="";try{await navigator.clipboard.writeText(currentUrl);$("message").textContent="URL copied. Open it in VLC or mpv.";}catch{$("message").textContent=currentUrl;}};
+media.onended=()=>{if($("loop").value==="one")return;if($("autoNext").checked&&current<queue.length-1)play(current+1);else if($("loop").value==="all"&&queue.length)play((current+1)%queue.length);};
+media.onerror=()=>{$("error").textContent="Playback failed. The link may have expired, require cookies/authentication, block cross-origin media access, or use an unsupported codec/container. Try Copy URL for VLC / mpv.";};
+media.onloadedmetadata=()=>{$("message").textContent="Media loaded.";};
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();media.paused?media.play():media.pause();}else if(e.key==="ArrowLeft")media.currentTime=Math.max(0,media.currentTime-5);else if(e.key==="ArrowRight")media.currentTime=Math.min(media.duration||Infinity,media.currentTime+5);else if(e.key.toLowerCase()==="n"&&current<queue.length-1)play(current+1);});
+(async()=>{const data=await api.storage.local.get({queue:[]});queue=Array.isArray(data.queue)?data.queue:[];render();const incoming=new URLSearchParams(location.search).get("url");if(incoming){if(!queue.some(x=>x.url===incoming))queue.push({url:incoming,title:name(incoming)});await save();play(queue.findIndex(x=>x.url===incoming));}})();
